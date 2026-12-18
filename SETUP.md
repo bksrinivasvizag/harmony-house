@@ -69,6 +69,9 @@ After 5 wrong PINs a device waits 5 minutes, then twice as long each time. A per
 
 ### Step 2. Let it sign in with Microsoft
 
+> **Done (18 Dec 2026):** the app address was added to the HH Ledger registration as a
+> Single-page application redirect URI. Go straight to Step 3.
+
 `config.js` already uses the HH Ledger's app registration (as HH Notes & Works does). Add this app's address to it:
 
 1. Go to https://entra.microsoft.com → **App registrations** → open the **HH Ledger** registration.
