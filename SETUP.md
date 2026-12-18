@@ -55,6 +55,10 @@ After 5 wrong PINs a device waits 5 minutes, then twice as long each time. A per
 
 ### Step 1. Put the app online (GitHub Pages)
 
+> **Done (18 Dec 2026):** the repository https://github.com/bksrinivasvizag/harmony-house exists with the app
+> uploaded and Pages turned on. The app is at https://bksrinivasvizag.github.io/harmony-house/ .
+> Go straight to Step 2; the rest of Step 1 is kept for reference.
+
 1. Sign in at https://github.com (account `bksrinivasvizag`) and click **New repository**.
 2. Name it `harmony-house`, choose **Public** (free Pages needs public), and click **Create repository**.
    Only the app's code becomes public. It has no PINs, names or passwords; the Excel file stays private in OneDrive.
