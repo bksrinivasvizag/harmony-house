@@ -23,7 +23,7 @@ it. It has four tabs:
 
 | Tab | What it holds |
 |---|---|
-| **Apps** | Name, Group, Address, Icon, Show (Yes / No), Notes |
+| **Apps** | Name, Group, Address, Icon, Show (Yes / No), Notes, Order (1, 2, 3… the order of the tiles; set it with the arrows under Admin → Apps) |
 | **People** | Name, Team, Admin (Yes / No), May sign in (Yes / No), Last seen. *PIN check* and *Signed out at* are hidden columns. |
 | **Access** | One row per tick: Person and App. The IDs are in hidden columns. |
 | **Log** | The newest 2000 events, newest first |

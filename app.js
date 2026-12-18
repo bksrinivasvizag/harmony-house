@@ -291,9 +291,13 @@ function deviceName() {
 const isAdmin = p => Boolean(p && p.admin === true);
 const hasReadyAdmin = () => db.people.some(p => p.admin === true && p.active !== false && p.pin);
 const visibleApps = p => db.apps.filter(a => a.show !== false && (isAdmin(p) || hasAccess(p.id, a.id)));
+// Apps in the order the admins set (the Order column); apps without one follow, in row order.
+const byOrder = list => list.map((item, index) => [item, index])
+  .sort(([a, i], [b, j]) => (a.order ?? Infinity) - (b.order ?? Infinity) || i - j).map(([item]) => item);
+const nextOrder = () => Math.max(0, ...db.apps.map(a => a.order ?? 0)) + 1;
 function grouped(list) {
   const groups = new Map();
-  for (const item of list) {
+  for (const item of byOrder(list)) {
     const group = (item.group || '').trim() || 'Other';
     if (!groups.has(group)) groups.set(group, []);
     groups.get(group).push(item);
@@ -388,8 +392,9 @@ function firstAdminScreen() {
       const changes = [{ type: 'put', sheet: 'people', id, before: null,
         fields: { name: name.value.trim(), team: '', admin: true, active: true, pin: await pinCheck(pin.value), seen: localWhen() } }];
       if (starter.checked) {
+        let order = nextOrder();
         for (const app of STARTER_APPS) {
-          if (!db.apps.some(a => norm(a.url) === norm(app.url))) changes.push({ type: 'put', sheet: 'apps', id: newId('a'), before: null, fields: { ...app, show: true, notes: '' } });
+          if (!db.apps.some(a => norm(a.url) === norm(app.url))) changes.push({ type: 'put', sheet: 'apps', id: newId('a'), before: null, fields: { ...app, show: true, notes: '', order: order++ } });
         }
       }
       changes.push(logEntry('Set up as the first admin', '', name.value.trim()));
@@ -549,6 +554,7 @@ function appForm(current) {
       if (!fields.name || !fields.url) return problem('Enter a name and an address.');
       if (!/^https?:\/\/[^\s]+$/i.test(fields.url)) return problem('The address starts with https:// (or http://).');
       if (db.apps.some(a => a.id !== current?.id && norm(a.name) === norm(fields.name))) return problem('There is already an app called ' + fields.name + '.');
+      if (!current) fields.order = nextOrder();
       const change = putChange('apps', current, fields);
       if (change && !userChanges([change, logEntry(current ? 'Changed app' : 'Added app', fields.name)])) return;
       go('#admin/apps', Boolean(current));
@@ -562,12 +568,40 @@ function appForm(current) {
     current && el('a', { class: 'btn', href: '#admin/apps', text: 'Cancel' })));
 }
 
+// Moves an app (within its group) or a whole group, then numbers every app 1, 2, 3… in the new order.
+function moveApps(groupName, appId, step) {
+  const groups = [...grouped(db.apps)];
+  const at = groups.findIndex(([g]) => g === groupName);
+  let what;
+  if (appId) {
+    const list = groups[at][1], i = list.findIndex(a => a.id === appId), j = i + step;
+    if (j < 0 || j >= list.length) return;
+    [list[i], list[j]] = [list[j], list[i]];
+    what = 'Moved app ' + (step < 0 ? 'up' : 'down');
+  } else {
+    const j = at + step;
+    if (j < 0 || j >= groups.length) return;
+    [groups[at], groups[j]] = [groups[j], groups[at]];
+    what = 'Moved group ' + groupName + ' ' + (step < 0 ? 'up' : 'down');
+  }
+  const changes = groups.flatMap(([, list]) => list).map((app, index) => putChange('apps', app, { order: index + 1 }));
+  if (userChanges([...changes, logEntry(what, appId ? db.apps.find(a => a.id === appId)?.name : '')])) render();
+}
+const moveButton = (label, up, disabled, onclick) => el('button', { class: 'small icon', type: 'button', title: label, 'aria-label': label, disabled, onclick },
+  svg(up ? '<path d="M6 15l6-6 6 6"/>' : '<path d="M6 9l6 6 6-6"/>', 16));
+
 function appsPanel() {
   if (!db.apps.length) return el('p', { class: 'hint', text: 'No apps yet. Add the first one under Add app.' });
   const nodes = [];
-  for (const [group, apps] of grouped(db.apps)) {
-    nodes.push(el('h2', { class: 'group', text: group }));
-    nodes.push(el('div', { class: 'card' }, apps.map(app => el('div', { class: app.show === false ? 'row dim' : 'row' },
+  const groups = [...grouped(db.apps)];
+  groups.forEach(([group, apps], g) => {
+    nodes.push(el('div', { class: 'grouphead' }, el('h2', { class: 'group grow', text: group }),
+      groups.length > 1 && moveButton('Move group ' + group + ' up', true, g === 0, () => moveApps(group, null, -1)),
+      groups.length > 1 && moveButton('Move group ' + group + ' down', false, g === groups.length - 1, () => moveApps(group, null, 1))));
+    nodes.push(el('div', { class: 'card' }, apps.map((app, a) => el('div', { class: app.show === false ? 'row dim' : 'row' },
+      el('div', { class: 'moves' },
+        moveButton('Move ' + app.name + ' up', true, a === 0, () => moveApps(group, app.id, -1)),
+        moveButton('Move ' + app.name + ' down', false, a === apps.length - 1, () => moveApps(group, app.id, 1))),
       appIcon(app),
       el('div', { class: 'grow' }, el('p', { class: 'name', text: app.name }), el('p', { class: 'sub mono', text: app.url })),
       app.show === false && el('span', { class: 'tag warn', text: 'Hidden' }),
@@ -580,8 +614,10 @@ function appsPanel() {
             if (!confirm('Remove ' + app.name + '? Nobody will see it any more, and its ticks are removed.')) return;
             if (userChanges([{ type: 'delete', sheet: 'apps', id: app.id, before: { name: app.name } }, logEntry('Removed app', app.name)])) render();
           } }))))));
-  }
-  return el('div', { class: 'groups' }, nodes);
+  });
+  return el('div', null,
+    el('p', { class: 'muted small', style: 'margin-bottom:4px', text: 'Use the arrows to change the order of the apps, and of the groups. Everyone sees the new order.' }),
+    el('div', { class: 'groups' }, nodes));
 }
 
 // People: name, team, PIN, admin. The PIN is shown once.
@@ -688,7 +724,7 @@ function devicePanel() {
       el('p', { class: 'muted small', text: 'Disconnect signs this device out of Microsoft and removes its copy of the list. Nobody can use the app here until an admin connects it again.' })),
     el('p', { class: 'muted small', text: 'Harmony House app, version ' + VERSION + '.' }));
 }
-const VERSION = '1.0.0';
+const VERSION = '1.1.0';
 async function disconnect() {
   const count = pending.length;
   if (!confirm((count ? count + ' change' + (count === 1 ? ' has' : 's have') + ' not reached OneDrive yet and will be lost. ' : '') + 'Disconnect this device from OneDrive?')) return;

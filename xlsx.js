@@ -8,7 +8,7 @@
 (function () {
   'use strict';
 
-  // [key, column name, type, width, hidden]. Types: text, yesno (Yes / No), when (date and time as text).
+  // [key, column name, type, width, hidden]. Types: text, yesno (Yes / No), when (date and time as text), number.
   const SHEETS = [
     {name: 'Apps', key: 'apps', ids: true, columns: [
       ['name', 'Name', 'text', 28],
@@ -17,6 +17,7 @@
       ['icon', 'Icon', 'text', 12],
       ['show', 'Show', 'yesno', 8],
       ['notes', 'Notes', 'text', 30],
+      ['order', 'Order', 'number', 8],
     ]},
     {name: 'People', key: 'people', ids: true, columns: [
       ['name', 'Name', 'text', 22],
@@ -242,6 +243,7 @@
         const type = schema.columns.find(([key]) => key === field)[2];
         if (type === 'yesno') value = String(value).trim() === '' ? null : /^(yes|y|true|1|✓)$/i.test(String(value).trim());
         else if (type === 'when' && typeof value === 'number') value = isoFromSerial(value, epoch) + ' ' + timeFromSerial(value);
+        else if (type === 'number') { const n = Number(String(value).trim()); value = String(value).trim() === '' || !Number.isFinite(n) ? null : n; }
         else value = String(value);
         record[field] = value;
       }
@@ -271,6 +273,7 @@
   function cell(ref, type, value) {
     if (type === 'yesno') return value === null || value === undefined ? '' : textCell(ref, value ? 'Yes' : 'No');
     if (value === null || value === undefined || value === '') return '';
+    if (type === 'number') return Number.isFinite(Number(value)) ? `<c r="${ref}"><v>${Number(value)}</v></c>` : '';
     if (type === 'extra' && typeof value === 'number') return `<c r="${ref}"><v>${value}</v></c>`;
     return textCell(ref, value, String(value).includes('\n') ? STYLE.wrap : 0);
   }
