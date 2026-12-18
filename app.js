@@ -68,6 +68,7 @@ const ICONS = {
   cart: '<circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/><path d="M3 4h2l2.5 11h11l2-8H7"/>',
   people: '<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0M16 4a3 3 0 0 1 0 6M21 20a6 6 0 0 0-4-5.6"/>',
   link: '<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1"/><path d="M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/>',
+  phone: '<rect x="4" y="2" width="10" height="20" rx="2"/><path d="M8 18h2M17.5 8.5a5 5 0 0 1 0 7M20 6a8.5 8.5 0 0 1 0 12"/>',
 };
 const ICON_NAMES = Object.keys(ICONS);
 const iconName = name => ICONS[norm(name)] ? norm(name) : 'link';
@@ -79,6 +80,7 @@ const STARTER_APPS = [
   { name: 'HH electricity', group: 'Harmony House', url: 'https://bksrinivasvizag.github.io/hh-electricity/', icon: 'bolt' },
   { name: 'Enquiries and quotations', group: 'Harmony House', url: 'https://bksrinivasvizag.github.io/enquiries-quotations/', icon: 'quote' },
   { name: 'HH notes and works', group: 'Harmony House', url: 'https://bksrinivasvizag.github.io/hh-works/', icon: 'works' },
+  { name: 'Phones and internet', group: 'Harmony House', url: 'https://bksrinivasvizag.github.io/phones-internet/', icon: 'phone' },
   { name: 'Banks ledger', group: 'Personal', url: 'https://bksrinivasvizag.github.io/bank-ledger/', icon: 'bank' },
 ];
 

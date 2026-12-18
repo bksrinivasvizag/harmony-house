@@ -1,7 +1,7 @@
 # Harmony House: one page for all the Harmony House apps
 
 This app is one page with links to the Harmony House apps: HH Ledger, HH Electricity, Enquiries & Quotations,
-HH Notes & Works, Banks Ledger, and any others you add. It works like Local Control:
+HH Notes & Works, Phones & Internet, Banks Ledger, and any others you add. It works like Local Control:
 
 - Each person signs in with a **4-digit PIN** and sees only the apps an admin ticked for them.
 - **Admins** see every app, and an **Admin** button with these pages:
@@ -84,7 +84,7 @@ After 5 wrong PINs a device waits 5 minutes, then twice as long each time. A per
 1. Open the address from Step 1 and click **Sign in with Microsoft**. Use the Harmony House Microsoft account (the
    one whose OneDrive has HH Ledger). Choose **Accept** the first time.
 2. The app makes `Harmony House/Harmony House.xlsx` in OneDrive and asks for the **first admin**: your name and a
-   4-digit PIN. Leave **Add the Harmony House apps to start with** ticked to get the five apps.
+   4-digit PIN. Leave **Add the Harmony House apps to start with** ticked to get the six apps.
 3. Under **Admin → People**, add the others. Under **Admin → Access**, tick who may open what.
 
 ### Step 4. Install on each device
